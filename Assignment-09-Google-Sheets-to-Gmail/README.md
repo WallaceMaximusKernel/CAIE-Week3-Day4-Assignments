@@ -1,49 +1,129 @@
 # Assignment 9 – Google Sheets to Gmail Automation
 
 ## 1. Overview
-An n8n automation that reads data from Google Sheets, structures it into a readable email, and sends it through Gmail.
 
-## 2. Workflow Architecture
+This project automates the process of retrieving student data from Google Sheets, preparing a readable email summary, and sending it through Gmail using n8n.
 
-Manual Trigger → Google Sheets (Get Rows) → Edit Fields / Code → Gmail (Send Message)
+The workflow reduces manual effort by automatically collecting spreadsheet records and delivering them in a structured email format.
 
-## 3. Technologies Used
-- n8n – Workflow automation
-- Google Sheets – Data source
-- Gmail – Email delivery
+## 2. Objective
 
-## 4. Key Features
-- Reads records from Google Sheets.
-- Generates a structured email subject and body.
-- Sends emails using Gmail.
-- Handles empty sheets without sending blank emails.
+- Read student records from Google Sheets.
+- Check whether the sheet contains valid data.
+- Aggregate all records into a single collection.
+- Generate a structured email subject and body.
+- Send one consolidated email using Gmail.
+- Prevent blank emails when the Google Sheet has no records.
 
-## 5. Suggested Email Format
+## 3. Workflow Architecture
+
+**Workflow sequence:**
+
+Manual Trigger → Google Sheets → IF → Aggregate → Edit Fields → Gmail
+
+The IF node routes only valid records to the processing path. If the sheet is empty, the workflow stops without sending an email.
+
+## 4. Nodes Used
+
+| Node | Purpose |
+|---|---|
+| Manual Trigger | Starts workflow execution manually. |
+| Google Sheets | Retrieves student records from the spreadsheet. |
+| IF | Checks whether the Name field is not empty. |
+| Aggregate | Combines all retrieved records into one item. |
+| Edit Fields | Creates the email subject and formatted email body. |
+| Gmail | Sends the consolidated email. |
+
+## 5. Sample Google Sheets Data
+
+The Google Sheet contains the following columns:
+
+- Name
+- Course
+- Status
+
+Sample records:
+
+| Name | Course | Status |
+|---|---|---|
+| Arun | GenAI | Enrolled |
+| Priya | Data Analytics | Completed |
+| Karthik | Python | Enrolled |
+| Divya | Agentic AI | In Progress |
+| Rahul | Machine Learning | Enrolled |
+
+## 6. Email Output
 
 **Subject:** Data Summary from Google Sheet
 
-**Body:**
+**Email Body:**
 
 Hi,
 
 Here is the latest data from the sheet:
 
-- Name: {{ name }}
-- Course: {{ course }}
-- Status: {{ status }}
+Name: Arun  
+Course: GenAI  
+Status: Enrolled
+
+Name: Priya  
+Course: Data Analytics  
+Status: Completed
+
+Name: Karthik  
+Course: Python  
+Status: Enrolled
+
+Name: Divya  
+Course: Agentic AI  
+Status: In Progress
+
+Name: Rahul  
+Course: Machine Learning  
+Status: Enrolled
 
 Regards,  
 Your Automation Bot
 
-## 6. Setup Instructions
-1. Import `workflow.json` into n8n.
-2. Configure your Google Sheets credentials.
-3. Configure your Gmail credentials.
-4. Select your Google Sheet and recipient email address.
-5. Test the workflow before activating it.
+## 7. Error Handling
 
-## 7. Files
-- `workflow.json` – Sanitized n8n workflow export.
+The workflow includes an IF condition to check whether the Name field contains data.
 
-## 8. Security
-Credentials must remain inside n8n. Do not publish API keys, tokens, or authentication details in this repository.
+- If valid records are available, the workflow proceeds to aggregation and email generation.
+- If the Google Sheet is empty, the workflow stops without sending an email.
+- The Aggregate node ensures that all records are combined into one item, resulting in one consolidated email rather than multiple emails.
+
+## 8. Technologies Used
+
+- n8n – Workflow automation
+- Google Sheets – Data source
+- Gmail – Email delivery
+- Google Cloud Console – API and OAuth configuration
+
+## 9. Setup Instructions
+
+1. Import `workflow_gmail.json` into your n8n instance.
+2. Create or select a Google Sheet with the required columns: Name, Course, and Status.
+3. Configure Google Sheets OAuth credentials in n8n.
+4. Configure Gmail OAuth credentials in n8n.
+5. Replace the placeholder Google Sheet URL with your spreadsheet URL.
+6. Replace the placeholder email address with the recipient's email address.
+7. Execute the workflow manually and verify the email delivery.
+
+## 10. Security Considerations
+
+- OAuth credentials are configured and stored inside n8n.
+- No access tokens, client secrets, or credential references are included in the shared workflow JSON.
+- Spreadsheet URL and recipient email are represented by placeholders in the GitHub copy.
+
+## 11. Expected Result
+
+The workflow successfully retrieves all available student records, generates a readable email summary, and sends one consolidated email through Gmail.
+
+When the spreadsheet is empty, no email is sent.
+
+---
+
+**Assignment:** CAIE Course Program – Week 3, Day 4 – Assignment 9  
+**Project:** Google Sheets to Gmail Automation  
+**Automation Platform:** n8n
